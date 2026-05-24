@@ -1,0 +1,12 @@
+-- Backup & Recovery Scripts (run from shell)
+--
+-- Full backup:
+--   pg_dump -U postgres -d recruitment_db -F c -f backup/recruitment_backup.dump
+--
+-- Schema only:
+--   pg_dump -U postgres -d recruitment_db --schema-only -f backup/schema_backup.sql
+--
+-- Restore:
+--   pg_restore -U postgres -d recruitment_db -c backup/recruitment_backup.dump
+--
+-- Point-in-time: enable WAL archiving in postgresql.conf

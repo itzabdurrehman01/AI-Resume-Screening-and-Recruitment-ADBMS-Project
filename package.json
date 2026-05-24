@@ -1,0 +1,12 @@
+{
+  "name": "recruitment-system",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "db:setup": "npm run db:setup --prefix server",
+    "db:start": "npm run db:start --prefix server",
+    "server": "npm run dev --prefix server",
+    "client": "npm run dev --prefix client",
+    "test:api": "node server/scripts/testApi.mjs"
+  }
+}

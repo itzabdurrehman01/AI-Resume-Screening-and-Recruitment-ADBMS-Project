@@ -1,0 +1,12 @@
+Alice Candidate
+Email: cand1@test.com
+
+SKILLS
+Python, PostgreSQL, React, JavaScript, Node.js
+
+EXPERIENCE
+Software Developer at Tech Corp - 3 years experience
+Built REST APIs using Python and PostgreSQL
+
+EDUCATION
+BSc Computer Science, State University, 2020
