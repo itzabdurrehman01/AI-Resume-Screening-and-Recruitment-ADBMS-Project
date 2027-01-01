@@ -148,6 +148,17 @@ Both scripts will try to use the GitHub CLI (`gh`). If `gh` is not installed, th
 | Experience | 30% |
 | Education | 20% |
 
+Experience is counted from the job dates in the resume. Overlapping jobs count once. If a resume has no job dates, the number of years it states is used instead.
+
+Resumes uploaded before job dates were saved have to be uploaded again. On an existing database, run `database/stored_procedures.sql` once to update the scoring function.
+
+## Tests
+
+```bash
+cd server && npm test
+cd ai-service && python test_resume.py
+```
+
 ## API Endpoints
 
 | Method | Endpoint | Description |

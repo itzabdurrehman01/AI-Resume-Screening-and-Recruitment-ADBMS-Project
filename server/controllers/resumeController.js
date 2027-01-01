@@ -13,6 +13,20 @@ function clampText(value, maxLen) {
   return sanitized.slice(0, maxLen) || null;
 }
 
+function cleanDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? value : null;
+}
+
+// Keeps an end date only when it makes sense with the start date.
+function cleanJobDates(exp) {
+  const start = cleanDate(exp?.start_date);
+  const end = start ? cleanDate(exp?.end_date) : null;
+  if (!start || (end && end < start)) return { start_date: null, end_date: null, is_current: false };
+  return { start_date: start, end_date: end, is_current: !end && exp?.is_current === true };
+}
+
 function normalizeParsedContent(raw) {
   const parsed = raw && typeof raw === 'object' ? raw : {};
 
@@ -42,6 +56,7 @@ function normalizeParsedContent(raw) {
       company: clampText(exp?.company, 200) || 'Unknown',
       title: clampText(exp?.title || exp?.role, 150) || 'Unknown Role',
       description: clampText(exp?.description, 5000),
+      ...cleanJobDates(exp),
     }))
     : [];
 
@@ -111,9 +126,9 @@ async function syncCandidateProfileFromParsed(client, candidateId, parsedContent
   if (parsedContent.experience?.length) {
     for (const exp of parsedContent.experience) {
       await client.query(
-        `INSERT INTO experience (candidate_id, company_name, job_title, description)
-         VALUES ($1, $2, $3, $4)`,
-        [candidateId, exp.company, exp.title, exp.description]
+        `INSERT INTO experience (candidate_id, company_name, job_title, description, start_date, end_date, is_current)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [candidateId, exp.company, exp.title, exp.description, exp.start_date, exp.end_date, exp.is_current]
       );
     }
   }

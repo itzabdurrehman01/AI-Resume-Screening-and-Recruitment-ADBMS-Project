@@ -19,6 +19,7 @@ DECLARE
     v_total_required INTEGER := 0;
     v_candidate_exp_years DECIMAL := 0;
     v_education_count INTEGER := 0;
+    v_exp_source TEXT := 'none';
 BEGIN
     SELECT a.job_id, a.candidate_id, j.required_skills, j.min_experience_years
     INTO v_job_id, v_candidate_id, v_required_skills, v_min_experience
@@ -49,11 +50,33 @@ BEGIN
     END IF;
 
     -- Experience score (30%)
-    SELECT COALESCE(SUM(
-        EXTRACT(YEAR FROM AGE(COALESCE(e.end_date, CURRENT_DATE), e.start_date))
-    ), 0) INTO v_candidate_exp_years
+    -- Count the different months worked, so short jobs count and overlapping jobs count once.
+    -- A job without an end date only runs until today when the resume says it is current.
+    SELECT COUNT(DISTINCT m.month) / 12.0 INTO v_candidate_exp_years
     FROM experience e
-    WHERE e.candidate_id = v_candidate_id;
+    CROSS JOIN LATERAL generate_series(
+        date_trunc('month', e.start_date::timestamp),
+        LEAST(e.end_date, CURRENT_DATE)::timestamp - INTERVAL '1 day',
+        INTERVAL '1 month'
+    ) AS m(month)
+    WHERE e.candidate_id = v_candidate_id
+      AND e.start_date IS NOT NULL
+      AND (e.end_date IS NOT NULL OR e.is_current);
+
+    IF v_candidate_exp_years > 0 THEN
+        v_exp_source := 'job dates';
+    ELSE
+        -- No job dates: use the number of years the resume itself states, if any.
+        SELECT (r.parsed_content->>'stated_years')::DECIMAL INTO v_candidate_exp_years
+        FROM applications a
+        JOIN resumes r ON r.resume_id = a.resume_id
+        WHERE a.application_id = p_application_id
+          AND jsonb_typeof(r.parsed_content->'stated_years') = 'number';
+        v_candidate_exp_years := COALESCE(v_candidate_exp_years, 0);
+        IF v_candidate_exp_years > 0 THEN
+            v_exp_source := 'stated in resume';
+        END IF;
+    END IF;
 
     IF v_min_experience > 0 THEN
         v_exp_score := LEAST(100, (v_candidate_exp_years / v_min_experience) * 100);
@@ -79,7 +102,8 @@ BEGIN
         jsonb_build_object(
             'matched_skills', v_matched_skills,
             'required_skills', v_total_required,
-            'experience_years', v_candidate_exp_years,
+            'experience_years', ROUND(v_candidate_exp_years, 2),
+            'experience_source', v_exp_source,
             'education_records', v_education_count
         )
     )

@@ -1,0 +1,30 @@
+{
+  "today": "2027-01-01",
+  "skills": [
+    { "text": "JavaScript and NoSQL. Interested in digital art.", "has": ["javascript"], "not": ["java", "sql", "git"] },
+    { "text": "MySQL, PostgreSQL", "has": ["mysql", "postgresql"], "not": ["sql"] },
+    { "text": "Excellent communication. Code on GitHub.", "has": [], "not": ["excel", "git"] },
+    { "text": "Java, JavaScript, SQL and Git", "has": ["java", "javascript", "sql", "git"], "not": [] },
+    { "text": "HTML5/CSS3, Python3, ReactJS, Vue.js and T-SQL.", "has": ["html", "css", "python", "react", "vue", "sql"], "not": [] }
+  ],
+  "jobs": [
+    { "name": "dates on the same line", "text": "Software Engineer, Tech Corp, Jan 2020 - Mar 2022", "dates": [["2020-01-01", "2022-03-31", false]] },
+    { "name": "current job with a long dash", "text": "Data Analyst at ABC | September 2024 – Present", "dates": [["2024-09-01", null, true]] },
+    { "name": "dates two lines below", "text": "Web Developer\nTech Corp, Lahore\n03/2021 to 06/2022\n- Built an online shop", "dates": [["2021-03-01", "2022-06-30", false]] },
+    { "name": "dates on the line above", "text": "EXPERIENCE\n2019-02 - 2019-12\nIT Consultant", "dates": [["2019-02-01", "2019-12-31", false]] },
+    { "name": "a long company name between the dates and the job", "text": "- Won an award\nDigital Network, Rawalpindi, Pak- Aug. 2024 – Sep. 2024\nistan\nStack Intern", "dates": [["2024-08-01", "2024-09-30", false]] },
+    { "name": "a job does not take the dates of a school", "text": "Air University Sep. 2023 - Present\nSoftware Developer\nCity College 2018 - 2020", "dates": [[null, null, false]] },
+    { "name": "only years", "text": "Project Manager 2018 - 2020", "dates": [["2018-01-01", "2020-01-01", false]] },
+    { "name": "one year named once", "text": "Marketing Intern (Jun - Aug 2024)", "dates": [["2024-06-01", "2024-08-31", false]] },
+    { "name": "each job keeps its own dates", "text": "Software Engineer\nJan 2022 - Present\nJunior Developer\nJan 2020 - Dec 2021", "dates": [["2022-01-01", null, true], ["2020-01-01", "2021-12-31", false]] },
+    { "name": "a degree is not a job", "text": "BSc Software Engineering, 2018 - 2022\nBachelor of Engineering 2018 - 2022\nDiploma for engineers 2016 - 2018", "dates": [] },
+    { "name": "a job does not take the dates of a degree", "text": "Software Developer at Tech Corp\nBSc Computer Science, 2016 - 2020", "dates": [[null, null, false]] },
+    { "name": "backwards or future dates are ignored", "text": "Web Developer, 2022 - 2020\nData Analyst, 2030 - 2031", "dates": [[null, null, false], [null, null, false]] },
+    { "name": "a phone number is not a date", "text": "Software Engineer 0300-2020202", "dates": [[null, null, false]] }
+  ],
+  "stated": [
+    { "text": "Software Developer at Tech Corp - 3 years experience", "years": 3 },
+    { "text": "5+ years of professional experience", "years": 5 },
+    { "text": "I am 22 years old", "years": null }
+  ]
+}
