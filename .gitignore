@@ -12,3 +12,8 @@ __pycache__/
 venv/
 *.dump
 .DS_Store
+
+# Resumes uploaded while running the app
+server/uploads/*
+!server/uploads/.gitkeep
+!server/uploads/test-resume.txt
