@@ -12,6 +12,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+from experience_dates import find_jobs, find_stated_years
+
 app = FastAPI(
     title="Recruitment AI Service",
     description="Resume parsing and candidate ranking",
@@ -43,7 +45,7 @@ def get_nlp():
         try:
             import spacy
             _nlp = spacy.load("en_core_web_sm")
-        except OSError:
+        except (ImportError, OSError):
             _nlp = False
     return _nlp if _nlp else None
 
@@ -85,12 +87,20 @@ def extract_text_from_docx(file_path: str) -> str:
         raise HTTPException(status_code=400, detail=f"DOCX parse error: {e}")
 
 
+def has_skill(text_lower: str, skill: str) -> bool:
+    """A skill has to be a whole word: "JavaScript" is not Java, and "digital" is not Git.
+
+    Version numbers (HTML5, Python3) and a js ending (ReactJS, Vue.js) still count.
+    """
+    return re.search(rf"(?<![a-z0-9]){re.escape(skill)}(?:\.?js)?(?![a-z+#])", text_lower) is not None
+
+
 def extract_skills(text: str) -> list[str]:
     text_lower = text.lower()
     found = set()
 
     for skill in SKILL_KEYWORDS:
-        if skill in text_lower:
+        if has_skill(text_lower, skill):
             found.add(skill.title() if skill != "node.js" else "Node.js")
 
     nlp = get_nlp()
@@ -130,24 +140,14 @@ def extract_education(text: str) -> list[dict]:
 
 def extract_experience(text: str) -> list[dict]:
     experience = []
-    exp_pattern = re.compile(
-        r"(\d+)\+?\s*years?\s*(?:of\s*)?(?:experience|exp)",
-        re.IGNORECASE
-    )
-    years_match = exp_pattern.search(text)
-    total_years = int(years_match.group(1)) if years_match else 0
-
-    for line in text.split("\n"):
-        if re.search(r"(developer|engineer|analyst|manager|consultant|intern)", line, re.I):
-            experience.append({
-                "title": line.strip()[:80],
-                "company": "Extracted from resume",
-                "description": line.strip()[:200],
-                "years": total_years,
-            })
-            if len(experience) >= 5:
-                break
-
+    for job in find_jobs(text):
+        line = job.pop("line")
+        experience.append({
+            "title": line[:80],
+            "company": "Extracted from resume",
+            "description": line[:200],
+            **job,
+        })
     return experience
 
 
@@ -163,6 +163,7 @@ def parse_resume_text(text: str) -> dict:
         "skills": skills,
         "education": education,
         "experience": experience,
+        "stated_years": find_stated_years(text),
         "total_experience": total_experience,
         "raw_text": text[:5000],
     }

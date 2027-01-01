@@ -9,6 +9,7 @@
     "db:setup": "node scripts/setupEmbedded.mjs",
     "db:start": "node scripts/startPostgres.mjs",
     "db:init": "node scripts/initDb.js",
+    "test": "node --test utils/resume.test.js",
     "test:api": "node scripts/testApi.mjs"
   },
   "dependencies": {

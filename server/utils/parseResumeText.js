@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const pdfParse = require('pdf-parse');
 const mammoth = require('mammoth');
+const { findJobs, findStatedYears } = require('./experienceDates');
 
 const SKILL_KEYWORDS = [
   'python', 'javascript', 'java', 'react', 'node.js', 'nodejs', 'express',
@@ -11,11 +12,18 @@ const SKILL_KEYWORDS = [
   'power bi', 'tableau', 'tensorflow', 'pytorch', 'redis', 'graphql',
 ];
 
+// A skill has to be a whole word: "JavaScript" is not Java, and "digital" is not Git.
+// Version numbers (HTML5, Python3) and a js ending (ReactJS, Vue.js) still count.
+function hasSkill(lowerText, skill) {
+  const name = skill.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![a-z0-9])${name}(?:\\.?js)?(?![a-z+#])`).test(lowerText);
+}
+
 function extractSkills(text) {
   const lower = text.toLowerCase();
   const found = new Set();
   for (const skill of SKILL_KEYWORDS) {
-    if (lower.includes(skill)) {
+    if (hasSkill(lower, skill)) {
       found.add(skill === 'node.js' ? 'Node.js' : skill.charAt(0).toUpperCase() + skill.slice(1));
     }
   }
@@ -23,22 +31,12 @@ function extractSkills(text) {
 }
 
 function extractExperience(text) {
-  const items = [];
-  const yearsMatch = text.match(/(\d+)\+?\s*years?\s*(?:of\s*)?(?:experience|exp)/i);
-  const totalYears = yearsMatch ? parseInt(yearsMatch[1], 10) : 0;
-
-  for (const line of text.split('\n')) {
-    if (/developer|engineer|analyst|manager|consultant|intern/i.test(line) && line.trim().length > 5) {
-      items.push({
-        title: line.trim().slice(0, 80),
-        company: 'From resume',
-        description: line.trim().slice(0, 200),
-        years: totalYears,
-      });
-      if (items.length >= 5) break;
-    }
-  }
-  return items;
+  return findJobs(text).map(({ line, ...dates }) => ({
+    title: line.slice(0, 80),
+    company: 'From resume',
+    description: line.slice(0, 200),
+    ...dates,
+  }));
 }
 
 function extractEducation(text) {
@@ -105,6 +103,7 @@ async function parseResumeFromFile(filePath) {
     skills,
     education,
     experience,
+    stated_years: findStatedYears(text),
     total_experience: yearsMatch ? `${yearsMatch[1]} years` : 'Not specified',
     raw_text: text.slice(0, 5000),
   };
